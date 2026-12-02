@@ -16,11 +16,13 @@ public class EmployeeCondtroller {
         this.service=service;
     }
 
+    //creating a new employee.
     @PostMapping("/create")
     public EmployeeEntity create(@RequestBody EmployeeEntity employee){
         return service.create(employee);
     }
 
+    //getting an employee list.
     @GetMapping("/list")
     public List<EmployeeEntity> getAll(){
         return service.getAll();
