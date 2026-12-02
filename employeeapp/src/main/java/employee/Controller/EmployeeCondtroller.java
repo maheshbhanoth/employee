@@ -40,6 +40,7 @@ public class EmployeeCondtroller {
         return service.update(id, employee);
     }
 
+    //delete employee using emp ID
     @DeleteMapping("/{id}")
     public String delete(@PathVariable Long id){
         service.delete(id);

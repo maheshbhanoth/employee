@@ -43,6 +43,7 @@ public class EmployeeService {
         return repo.save(existing);
     }
 
+    //we can alose use some more corner cases.
     public void delete(Long id){
         repo.deleteById(id);
     }
