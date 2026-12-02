@@ -40,7 +40,7 @@ public class EmployeeControllerTest {
 
     @Test
     void testCreateEmployee() throws Exception {
-
+    //mock data
         EmployeeEntity employee =
                 new EmployeeEntity(
                         1L,
@@ -66,7 +66,7 @@ public class EmployeeControllerTest {
 
     @Test
     void testGetAllEmployees() throws Exception {
-
+    //mock data..
         EmployeeEntity emp1 =
                 new EmployeeEntity(
                         1L,
@@ -95,7 +95,7 @@ public class EmployeeControllerTest {
 
     @Test
     void testGetEmployeeById() throws Exception {
-
+    //mock data
         EmployeeEntity employee =
                 new EmployeeEntity(
                         1L,
