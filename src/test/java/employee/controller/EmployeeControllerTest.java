@@ -95,7 +95,7 @@ public class EmployeeControllerTest {
 
     @Test
     void testGetEmployeeById() throws Exception {
-    //mock data
+    //mock data instead touching DB
         EmployeeEntity employee =
                 new EmployeeEntity(
                         1L,
@@ -116,7 +116,7 @@ public class EmployeeControllerTest {
 
     @Test
     void testUpdateEmployee() throws Exception {
-
+    //mock data instead touching DB
         EmployeeEntity updated =
                 new EmployeeEntity(
                         1L,
