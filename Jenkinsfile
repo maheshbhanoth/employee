@@ -11,7 +11,7 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Checking out source code from GitHub'
+                echo 'Checking out source code'
                 checkout scm
             }
         }
@@ -25,7 +25,7 @@ pipeline {
 
         stage('Test') {
             steps {
-                echo 'Executing test cases'
+                echo 'Running test cases'
                 bat 'mvn test'
             }
         }
@@ -36,14 +36,30 @@ pipeline {
                 bat 'mvn package'
             }
         }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying Spring Boot application'
+
+                bat '''
+                    if not exist "C:\\JenkinsDeploy" mkdir "C:\\JenkinsDeploy"
+
+                    copy /Y target\\employeeapp-0.0.1-SNAPSHOT.jar C:\\JenkinsDeploy\\employeeapp.jar
+
+                    powershell -NoProfile -Command "if (Test-Path 'C:\\JenkinsDeploy\\employeeapp.pid') { $p = Get-Content 'C:\\JenkinsDeploy\\employeeapp.pid'; Stop-Process -Id $p -Force -ErrorAction SilentlyContinue }"
+
+                    powershell -NoProfile -Command "$p = Start-Process java -ArgumentList '-jar','C:\\JenkinsDeploy\\employeeapp.jar' -PassThru -RedirectStandardOutput 'C:\\JenkinsDeploy\\app.log' -RedirectStandardError 'C:\\JenkinsDeploy\\app-error.log'; Set-Content 'C:\\JenkinsDeploy\\employeeapp.pid' $p.Id"
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'BUILD SUCCESSFUL!'
+            echo 'BUILD AND DEPLOYMENT SUCCESSFUL!'
         }
         failure {
-            echo 'BUILD FAILED! Check console output.'
+            echo 'PIPELINE FAILED! Check console output.'
         }
     }
 }
