@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: employeeapp-deployment
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: employeeapp
+
+  template:
+    metadata:
+      labels:
+        app: employeeapp
+
+    spec:
+      containers:
+        - name: employeeapp
+          image: maheshmahi122/employeeapp:latest
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 8081
+
+          env:
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: employeeapp-db-secret
+                  key: DB_USERNAME
+
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: employeeapp-db-secret
+                  key: DB_PASSWORD
+
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"

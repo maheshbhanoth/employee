@@ -1,0 +1,142 @@
+```groovy
+pipeline {
+    agent any
+
+    tools {
+        jdk 'JDK21'
+        maven 'Maven3'
+    }
+
+    environment {
+        DOCKER_IMAGE = 'maheshmahi122/employeeapp'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        DOCKER_CREDENTIALS = 'dockerhub-credentials'
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Checking out source code'
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                bat 'mvn clean compile'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                bat 'mvn test'
+            }
+        }
+
+        stage('Package') {
+            steps {
+                bat 'mvn package -DskipTests'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                bat 'docker build -t %DOCKER_IMAGE%:%IMAGE_TAG% .'
+            }
+        }
+
+        stage('Docker Push') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: "${DOCKER_CREDENTIALS}",
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_TOKEN'
+                )]) {
+                    powershell '''
+                        $ErrorActionPreference = 'Stop'
+
+                        try {
+                            $env:DOCKER_TOKEN |
+                                docker login --username $env:DOCKER_USER --password-stdin
+
+                            if ($LASTEXITCODE -ne 0) {
+                                throw "Docker login failed"
+                            }
+
+                            docker push "$env:DOCKER_IMAGE`:$env:IMAGE_TAG"
+
+                            if ($LASTEXITCODE -ne 0) {
+                                throw "Docker push failed"
+                            }
+                        }
+                        finally {
+                            docker logout
+                        }
+                    '''
+                }
+            }
+        }
+
+        stage('Kubernetes Deploy') {
+            steps {
+                powershell '''
+                    $ErrorActionPreference = 'Stop'
+
+                    $patch = @{
+                        spec = @{
+                            template = @{
+                                spec = @{
+                                    containers = @(
+                                        @{
+                                            name = "employeeapp"
+                                            imagePullPolicy = "IfNotPresent"
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    } | ConvertTo-Json -Depth 10 -Compress
+
+                    kubectl patch deployment employeeapp-deployment `
+                        --type=strategic --patch $patch
+
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "Failed to update image pull policy"
+                    }
+
+                    kubectl set image deployment/employeeapp-deployment `
+                        employeeapp="$env:DOCKER_IMAGE`:$env:IMAGE_TAG"
+
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "Failed to update Kubernetes image"
+                    }
+
+                    kubectl rollout status deployment/employeeapp-deployment `
+                        --timeout=180s
+
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "Kubernetes rollout failed"
+                    }
+                '''
+            }
+        }
+
+        stage('Verify') {
+            steps {
+                bat 'kubectl get pods'
+                bat 'kubectl get services'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Docker and Kubernetes deployment successful!'
+        }
+
+        failure {
+            echo 'Pipeline failed. Check the console output.'
+        }
+    }
+}
