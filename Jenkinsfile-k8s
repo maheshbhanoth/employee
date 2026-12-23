@@ -83,20 +83,7 @@ pipeline {
                 powershell '''
                     $ErrorActionPreference = 'Stop'
 
-                    $patch = @{
-                        spec = @{
-                            template = @{
-                                spec = @{
-                                    containers = @(
-                                        @{
-                                            name = "employeeapp"
-                                            imagePullPolicy = "IfNotPresent"
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    } | ConvertTo-Json -Depth 10 -Compress
+                    $patch = '{"spec":{"template":{"spec":{"containers":[{"name":"employeeapp","imagePullPolicy":"IfNotPresent"}]}}}}'
 
                     kubectl patch deployment employeeapp-deployment `
                         --type=strategic --patch $patch
@@ -140,3 +127,4 @@ pipeline {
         }
     }
 }
+```
