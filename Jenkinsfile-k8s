@@ -29,7 +29,13 @@ pipeline {
 
         stage('Test') {
             steps {
-                bat 'mvn test'
+                withCredentials([usernamePassword(
+                    credentialsId: 'mysql-credentials',
+                    usernameVariable: 'DB_USERNAME',
+                    passwordVariable: 'DB_PASSWORD'
+                )]) {
+                    bat 'mvn test'
+                }
             }
         }
 
