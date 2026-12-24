@@ -74,6 +74,9 @@ pipeline {
         stage('Kubernetes Deploy') {
             steps {
                 bat '''
+                bat 'where kubectl'
+                bat 'kubectl config current-context'
+                bat 'kubectl config view --minify'
                     kubectl set image deployment/employeeapp-deployment employeeapp=%DOCKER_IMAGE%:%IMAGE_TAG%
                     if errorlevel 1 exit /b 1
 
