@@ -14,4 +14,4 @@ kubic verify success.
 Git should communicate with the jenkins, as we are using local jenkins it will be able to communicate with it.
 For that we have setup a webhook in git.
 and used Cloudflare Tunnel it will create a HTTPS URL and will helps git to communicate with the Jenkins.
-.......................
+//////////////////////
