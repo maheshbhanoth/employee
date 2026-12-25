@@ -73,23 +73,17 @@ pipeline {
 
         stage('Kubernetes Deploy') {
             steps {
-                bat '''
-                    echo Checking kubectl location...
-                    where kubectl
+                withEnv(['KUBECONFIG=C:\\Users\\MAHESH\\.kube\\config']) {
+                    bat '''
+                        kubectl config current-context
 
-                    echo Checking Kubernetes context...
-                    kubectl config current-context
+                        kubectl set image deployment/employeeapp-deployment employeeapp=%DOCKER_IMAGE%:%IMAGE_TAG%
+                        if errorlevel 1 exit /b 1
 
-                    echo Checking API server...
-                    kubectl config view --minify -o jsonpath="{.clusters[0].cluster.server}"
-                    echo.
-
-                    kubectl set image deployment/employeeapp-deployment employeeapp=%DOCKER_IMAGE%:%IMAGE_TAG%
-                    if errorlevel 1 exit /b 1
-
-                    kubectl rollout status deployment/employeeapp-deployment --timeout=180s
-                    if errorlevel 1 exit /b 1
-                '''
+                        kubectl rollout status deployment/employeeapp-deployment --timeout=180s
+                        if errorlevel 1 exit /b 1
+                    '''
+                }
             }
         }
 
