@@ -10,6 +10,7 @@ pipeline {
         DOCKER_IMAGE = 'maheshmahi122/employeeapp'
         IMAGE_TAG = "${BUILD_NUMBER}"
         DOCKER_CREDENTIALS = 'dockerhub-credentials'
+        KUBECONFIG = 'C:/Users/MAHESH/.kube/config'
     }
 
     stages {
