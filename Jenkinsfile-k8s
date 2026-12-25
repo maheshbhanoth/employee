@@ -74,9 +74,16 @@ pipeline {
         stage('Kubernetes Deploy') {
             steps {
                 bat '''
-                bat 'where kubectl'
-                bat 'kubectl config current-context'
-                bat 'kubectl config view --minify'
+                    echo Checking kubectl location...
+                    where kubectl
+
+                    echo Checking Kubernetes context...
+                    kubectl config current-context
+
+                    echo Checking API server...
+                    kubectl config view --minify -o jsonpath="{.clusters[0].cluster.server}"
+                    echo.
+
                     kubectl set image deployment/employeeapp-deployment employeeapp=%DOCKER_IMAGE%:%IMAGE_TAG%
                     if errorlevel 1 exit /b 1
 
